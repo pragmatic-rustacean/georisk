@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GeoRisk AI | Landslide Analytics</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <i class="fas fa-mountain"></i> GeoRisk<span>AI</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-link active" onclick="openTab('map-view')">
+            <i class="fas fa-map"></i> Map
+          </button>
+          <button class="tab-link" onclick="openTab('stats-view')">
+            <i class="fas fa-chart-pie"></i> Stats
+          </button>
+        </div>
+
+        <div class="upload-container">
+          <h3>Data Configuration</h3>
+
+          <div class="upload-card">
+            <label>
+              <i class="fas fa-brain"></i>
+              <span>Upload Model (.pkl)</span>
+              <input type="file" id="file-model" accept=".pkl" hidden />
+            </label>
+            <div id="status-model" class="status-indicator">Not loaded</div>
+          </div>
+
+          <div class="upload-card">
+            <label>
+              <i class="fas fa-layer-group"></i>
+              <span>Upload Rasters (.tif)</span>
+              <input
+                type="file"
+                id="file-rasters"
+                accept=".tif,.tiff"
+                multiple
+                hidden
+              />
+            </label>
+            <div id="status-raster" class="status-indicator">
+              0 files uploaded
+            </div>
+          </div>
+        </div>
+
+        <button id="run-btn" class="run-btn">Run Prediction</button>
+
+        <div class="footer">
+          <p>
+            Ensure raster filenames match model features (e.g., 'slope.tif',
+            'ndvi.tif').
+          </p>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <div id="map-view" class="tab-content active">
+          <div id="map"></div>
+
+          <div class="map-control-layers">
+            <div class="control-trigger">
+              <i class="fas fa-layers"></i> Layers
+            </div>
+            <div class="control-panel">
+              <h4>Base Map</h4>
+              <div class="radio-group">
+                <label
+                  ><input type="radio" name="basemap" value="street" />
+                  Street</label
+                >
+                <label
+                  ><input
+                    type="radio"
+                    name="basemap"
+                    value="satellite"
+                    checked
+                  />
+                  Satellite</label
+                >
+                <label
+                  ><input type="radio" name="basemap" value="dark" />
+                  Dark</label
+                >
+              </div>
+              <hr />
+              <h4>Overlays</h4>
+              <label class="checkbox-label">
+                <input type="checkbox" id="layer-prediction" checked disabled />
+                Susceptibility Map
+              </label>
+            </div>
+          </div>
+          <div class="map-legend" id="legend" style="display: none">
+            <h4>Susceptibility Class</h4>
+            <div class="legend-item">
+              <div class="color-box c-vlow"></div>
+              <span class="legend-label">Very Low (<0.2)</span>
+            </div>
+            <div class="legend-item">
+              <div class="color-box c-low"></div>
+              <span class="legend-label">Low (0.2-0.4)</span>
+            </div>
+            <div class="legend-item">
+              <div class="color-box c-mod"></div>
+              <span class="legend-label">Moderate (0.4-0.6)</span>
+            </div>
+            <div class="legend-item">
+              <div class="color-box c-high"></div>
+              <span class="legend-label">High (0.6-0.8)</span>
+            </div>
+            <div class="legend-item">
+              <div class="color-box c-vhigh"></div>
+              <span class="legend-label">Very High (>0.8)</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="stats-view" class="tab-content">
+          <div class="stats-header">
+            <h2>Prediction Statistics</h2>
+            <p>Distribution of landslide susceptibility across the region.</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box low">
+              <h3>Low Risk</h3>
+              <span id="val-low">0%</span>
+            </div>
+            <div class="stat-box mod">
+              <h3>Moderate</h3>
+              <span id="val-mod">0%</span>
+            </div>
+            <div class="stat-box high">
+              <h3>High Risk</h3>
+              <span id="val-high">0%</span>
+            </div>
+          </div>
+
+          <div class="chart-wrapper">
+            <canvas id="riskChart"></canvas>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+      // Simple Tab Logic
+      function openTab(tabId) {
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-link")
+          .forEach((t) => t.classList.remove("active"));
+        document.getElementById(tabId).classList.add("active");
+        event.currentTarget.classList.add("active");
+        if (tabId === "map-view") window.map.invalidateSize();
+      }
+    </script>
+  </body>
+</html>
